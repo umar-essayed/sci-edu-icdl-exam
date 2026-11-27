@@ -81,6 +81,10 @@
   .namebox input:focus { border-color: var(--leaf); }
   .namebox input.ltr { direction: ltr; text-align: left; }
   .phoneerr { color: var(--rose); font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+  #closedbox { padding: 18px 0 6px; }
+  #closedbox .lock { font-size: 44px; }
+  #closedbox h2 { font-size: 22px; font-weight: 900; color: var(--pine); margin: 10px 0 6px; }
+  #closedbox p { margin: 0 auto; color: var(--muted); font-size: 14.5px; line-height: 1.9; max-width: 380px; }
   .cta {
     width: 100%; margin-top: 18px; padding: 16px; font: inherit; font-size: 17px; font-weight: 900;
     color: #fff; background: var(--pine); border: 0; border-radius: 16px; cursor: pointer;
@@ -170,23 +174,28 @@
       <img src="logo.png" alt="SCI EDU" />
       <h1>اختبار كورس ICDL with AI</h1>
       <p>١٧ سؤال اختر من المتعدد على محاضرات الكورس: أساسيات الكمبيوتر وحل المشاكل، أساسيات Excel، داشبورد Google Sheets، أدوات الذكاء الاصطناعي، ومراجعة <bdi>Word</bdi> و <bdi>PowerPoint</bdi>.</p>
-      <div class="chips">
+      <div class="chips" id="chipsbox">
         <span class="chip">١٧ سؤال</span>
         <span class="chip">الدرجة من ٥٠</span>
         <span class="chip">١٠ دقائق بس</span>
         <span class="chip">سؤال سؤال</span>
       </div>
-      <div class="namebox">
+      <div id="closedbox" class="hidden">
+        <div class="lock">🔒</div>
+        <h2>الاختبار اتقفل</h2>
+        <p>انتهى آخر موعد لتسليم الاختبار يوم السبت ٢٨ نوفمبر الساعة ١٠ مساءً بتوقيت القاهرة. النتائج هتوصلك من المدرّس.</p>
+      </div>
+      <div class="namebox" id="namebox">
         <label for="name">اسمك بالكامل</label>
         <input id="name" type="text" autocomplete="name" placeholder="اكتب اسمك الثلاثي" />
       </div>
-      <div class="namebox">
+      <div class="namebox" id="phonebox">
         <label for="phone">رقم موبايلك</label>
         <input id="phone" class="ltr" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01xxxxxxxxx" maxlength="11" />
         <div class="phoneerr hidden" id="phoneerr">اكتب رقم موبايل مصري صحيح: 11 رقم ويبدأ بـ 01</div>
       </div>
       <button class="cta" id="btn-start" disabled>ابدأ الاختبار</button>
-      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. معاك ١٠ دقائق من أول ما تبدأ: لو الوقت خلص الاختبار بيتسلّم لوحده، ولو قفلت الصفحة وفتحتها تاني هتكمل من مكانك والوقت مش بيرجع من الأول. درجتك ووقتك بيتسجلوا باسمك ورقم موبايلك عشان المدرّس يراجعهم.</div>
+      <div class="rules" id="rulesbox">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. معاك ١٠ دقائق من أول ما تبدأ: لو الوقت خلص الاختبار بيتسلّم لوحده، ولو قفلت الصفحة وفتحتها تاني هتكمل من مكانك والوقت مش بيرجع من الأول. درجتك ووقتك بيتسجلوا باسمك ورقم موبايلك عشان المدرّس يراجعهم.</div>
     </section>
 
     <!-- question -->

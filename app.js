@@ -5,6 +5,8 @@ const EXAM_SLUG = 'icdl-ai-exam-v2';
 const QUESTIONS = window.EXAM_QUESTIONS;
 const TIME_LIMIT = 10 * 60; // 10 دقائق
 const STORE_KEY = 'icdl-ai-exam-active';
+// الاختبار بيقفل السبت ٢٨ نوفمبر ٢٠٢٦ الساعة ١٠ مساءً بتوقيت القاهرة
+const CLOSE_AT = new Date('2026-11-28T22:00:00+02:00').getTime();
 const MARKS = window.EXAM_MARKS;
 const TOTAL = MARKS.reduce((a, b) => a + b, 0);
 const LETTERS = window.EXAM_LETTERS;
@@ -50,10 +52,17 @@ function clearProgress() {
 }
 const savedAttempt = (() => {
   const s = loadProgress();
-  if (s && s.startedAt && (Date.now() - s.startedAt) / 1000 < TIME_LIMIT && (s.answers || []).length < QUESTIONS.length) return s;
-  clearProgress();
+  if (s && s.startedAt && (Date.now() - s.startedAt) / 1000 < TIME_LIMIT && (s.answers || []).length < QUESTIONS.length && s.startedAt < CLOSE_AT) return s;
+  if (s && !(s.startedAt && s.startedAt < CLOSE_AT)) clearProgress();
   return null;
 })();
+
+// بعد المعاد: ممنوع محاولة جديدة، واللي بدأ قبل القفل يكمل بس
+const examClosed = Date.now() >= CLOSE_AT;
+if (examClosed && !savedAttempt) {
+  ['chipsbox', 'namebox', 'phonebox', 'btn-start', 'rulesbox'].forEach((id) => $(id).classList.add('hidden'));
+  $('closedbox').classList.remove('hidden');
+}
 
 /* ---------- start screen ---------- */
 const nameInput = $('name');
@@ -253,6 +262,7 @@ async function saveResult(score, totalSec, timedOut) {
     out_of: TOTAL,
     payload: {
       phone: state.phone,
+      started_at: new Date(state.startedAt).toISOString(),
       right_count: state.answers.filter((a) => a.right).length,
       answered_count: state.answers.length,
       timed_out: !!timedOut,
@@ -277,7 +287,9 @@ async function saveResult(score, totalSec, timedOut) {
     if (!res.ok) throw new Error('db ' + res.status);
     note.textContent = 'اتسجلت نتيجتك بنجاح';
   } catch (e) {
-    note.textContent = 'نتيجتك ظاهرة هنا، بس التسجيل في قاعدة البيانات ما تمش (هيتراجع يدوي).';
+    note.textContent = Date.now() >= CLOSE_AT
+      ? 'وقت الاختبار خلص والتسليم اتقفل — النتيجة ظاهرة هنا بس مش هتتسجل.'
+      : 'نتيجتك ظاهرة هنا، بس التسجيل في قاعدة البيانات ما تمش (هيتراجع يدوي).';
     try { localStorage.setItem('exam-backup-' + Date.now(), JSON.stringify(payload)); } catch {}
   }
 }

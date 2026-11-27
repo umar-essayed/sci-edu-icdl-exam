@@ -77,6 +77,8 @@
     outline: none; transition: border-color .15s;
   }
   .namebox input:focus { border-color: var(--leaf); }
+  .namebox input.ltr { direction: ltr; text-align: left; }
+  .phoneerr { color: var(--rose); font-size: 12.5px; font-weight: 700; margin-top: 6px; }
   .cta {
     width: 100%; margin-top: 18px; padding: 16px; font: inherit; font-size: 17px; font-weight: 900;
     color: #fff; background: var(--pine); border: 0; border-radius: 16px; cursor: pointer;
@@ -176,8 +178,13 @@
         <label for="name">اسمك بالكامل</label>
         <input id="name" type="text" autocomplete="name" placeholder="اكتب اسمك الثلاثي" />
       </div>
+      <div class="namebox">
+        <label for="phone">رقم موبايلك</label>
+        <input id="phone" class="ltr" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="01xxxxxxxxx" maxlength="11" />
+        <div class="phoneerr hidden" id="phoneerr">اكتب رقم موبايل مصري صحيح: 11 رقم ويبدأ بـ 01</div>
+      </div>
       <button class="cta" id="btn-start" disabled>ابدأ الاختبار</button>
-      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. درجتك ووقتك بيتسجلوا باسمك عشان المدرّس يراجعهم.</div>
+      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. درجتك ووقتك بيتسجلوا باسمك ورقم موبايلك عشان المدرّس يراجعهم.</div>
     </section>
 
     <!-- question -->
@@ -219,6 +226,7 @@
     </section>
   </main>
 
+  <script src="questions.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

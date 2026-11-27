@@ -1,0 +1,3 @@
+// Supabase — SCI EDU exam results
+window.SUPABASE_URL = 'https://sghuqwbakmgdethubymd.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnaHVxd2Jha21nZGV0aHVieW1kIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5NTc3MDQxMywiZXhwIjoyMTExMzQ2NDEzfQ.cKqehOYW2lBYeXnl4Hi82xg8kcmsZAKTNUA6g8CyOBA';

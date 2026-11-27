@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>اختبار كورس ICDL with AI — SCI EDU</title>
+<meta name="description" content="اختبار تفاعلي على محاضرات كورس ICDL with AI — الدرجة من 50" />
+<link rel="icon" href="logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --pine: #0B2B26;
+    --obsidian: #051F20;
+    --leaf: #0B6B4F;
+    --mint: #E7F2EC;
+    --paper: #F6F4EF;
+    --card: #FFFFFF;
+    --line: #E4DFD3;
+    --ink: #10201B;
+    --muted: #64746D;
+    --gold: #C9A227;
+    --rose: #B4232D;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Cairo', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100dvh;
+  }
+  .topbar {
+    background: var(--pine);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .topbar img { width: 40px; height: 31px; object-fit: contain; filter: brightness(0) invert(1); }
+  .topbar .wordmark { font-weight: 900; font-size: 19px; letter-spacing: .5px; }
+  .topbar .wordmark small { display: block; font-size: 11px; font-weight: 600; opacity: .75; letter-spacing: 0; }
+  .timerchip {
+    margin-inline-start: auto;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 800; font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    display: none;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 20px;
+  }
+
+  /* start screen */
+  .hero { text-align: center; padding-top: 8px; }
+  .hero img { width: 84px; height: 66px; object-fit: contain; }
+  .hero h1 { font-size: 26px; font-weight: 900; margin: 10px 0 4px; color: var(--pine); }
+  .hero p { margin: 0 auto; color: var(--muted); font-size: 14.5px; line-height: 1.8; max-width: 420px; }
+  .chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
+  .chip {
+    background: var(--mint); color: var(--leaf);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 800;
+  }
+  .namebox { margin-top: 20px; text-align: start; }
+  .namebox label { display: block; font-weight: 800; font-size: 14px; margin-bottom: 8px; color: var(--pine); }
+  .namebox input {
+    width: 100%; padding: 14px 16px; font: inherit; font-size: 16px; font-weight: 600;
+    border: 1.5px solid var(--line); border-radius: 14px; background: #FDFDFB; color: var(--ink);
+    outline: none; transition: border-color .15s;
+  }
+  .namebox input:focus { border-color: var(--leaf); }
+  .cta {
+    width: 100%; margin-top: 18px; padding: 16px; font: inherit; font-size: 17px; font-weight: 900;
+    color: #fff; background: var(--pine); border: 0; border-radius: 16px; cursor: pointer;
+    transition: transform .06s ease, background .15s;
+  }
+  .cta:active { transform: scale(.98); }
+  .cta:disabled { background: #9FB3AC; cursor: not-allowed; }
+  .rules { margin-top: 16px; font-size: 12.5px; color: var(--muted); line-height: 1.9; }
+
+  /* progress */
+  .progress { display: flex; gap: 6px; margin: 4px 2px 16px; }
+  .progress i { flex: 1; height: 6px; border-radius: 99px; background: #E3DED2; }
+  .progress i.done { background: var(--leaf); }
+  .progress i.now { background: var(--gold); }
+
+  .qmeta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .qnum { font-weight: 900; color: var(--muted); font-size: 14px; }
+  .qmark {
+    margin-inline-start: auto; font-size: 13px; font-weight: 800; color: var(--gold);
+    background: #FBF4DC; border-radius: 999px; padding: 4px 12px;
+  }
+  .qtext { font-size: 19px; font-weight: 800; line-height: 1.75; margin: 0 0 18px; color: var(--obsidian); }
+
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 14px 14px; margin-bottom: 10px; text-align: start;
+    background: #FDFDFB; border: 1.5px solid var(--line); border-radius: 14px;
+    font: inherit; font-size: 15.5px; font-weight: 600; line-height: 1.7; color: var(--ink);
+    cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .opt .letter {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--mint); color: var(--leaf); font-weight: 900; font-size: 16px;
+    transition: background .12s, color .12s;
+  }
+  .opt:hover { border-color: #C8C2B2; }
+  .opt.sel { border-color: var(--leaf); background: var(--mint); }
+  .opt.sel .letter { background: var(--leaf); color: #fff; }
+  .opt.locked { pointer-events: none; }
+  .opt.right { border-color: var(--leaf); background: var(--mint); }
+  .opt.wrong { border-color: var(--rose); background: #FBEDEE; }
+  .opt.wrong .letter { background: var(--rose); color: #fff; }
+
+  .navrow { display: flex; gap: 10px; margin-top: 18px; }
+  .navrow .cta { margin-top: 0; }
+
+  /* result */
+  .score-ring {
+    width: 168px; height: 168px; border-radius: 50%; margin: 10px auto 6px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(closest-side, var(--card) 79%, transparent 80% 100%),
+      conic-gradient(var(--leaf) calc(var(--pct) * 1%), #E9E4D8 0);
+  }
+  .score-ring .big { font-size: 44px; font-weight: 900; color: var(--pine); line-height: 1; }
+  .score-ring .of { font-size: 15px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+  .grade { text-align: center; font-size: 17px; font-weight: 900; color: var(--pine); margin: 6px 0 2px; }
+  .stats { display: flex; gap: 10px; margin: 16px 0; }
+  .stat { flex: 1; background: #FDFDFB; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  .stat .v { font-size: 18px; font-weight: 900; color: var(--pine); font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .review { margin-top: 8px; }
+  .review h3 { font-size: 15px; font-weight: 900; color: var(--pine); margin: 14px 0 10px; }
+  .ritem { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; background: #FDFDFB; }
+  .ritem .q { font-size: 13.5px; font-weight: 700; line-height: 1.7; margin-bottom: 6px; }
+  .ritem .a { font-size: 12.5px; font-weight: 700; line-height: 1.7; }
+  .ritem .a.ok { color: var(--leaf); }
+  .ritem .a.bad { color: var(--rose); }
+  .ritem .t { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-inline-start: 8px; }
+  .savednote { text-align: center; font-size: 13px; color: var(--muted); margin-top: 14px; font-weight: 700; }
+  .foot { text-align: center; margin-top: 26px; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .foot img { width: 22px; height: 17px; vertical-align: -4px; margin-inline-start: 6px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <img src="logo.png" alt="SCI EDU" />
+    <div class="wordmark">SCI EDU<small>كورس ICDL with AI</small></div>
+    <div class="timerchip" id="timer">00:00</div>
+  </header>
+
+  <main class="wrap">
+    <!-- start -->
+    <section id="scr-start" class="card hero">
+      <img src="logo.png" alt="SCI EDU" />
+      <h1>اختبار كورس ICDL with AI</h1>
+      <p>٧ أسئلة اختر من المتعدد على المحاضرات الأربعة: أساسيات الكمبيوتر وحل المشاكل، أساسيات Excel، داشبورد Google Sheets، وأدوات الذكاء الاصطناعي.</p>
+      <div class="chips">
+        <span class="chip">٧ أسئلة</span>
+        <span class="chip">الدرجة من ٥٠</span>
+        <span class="chip">سؤال سؤال</span>
+        <span class="chip">الوقت بيتسجل</span>
+      </div>
+      <div class="namebox">
+        <label for="name">اسمك بالكامل</label>
+        <input id="name" type="text" autocomplete="name" placeholder="اكتب اسمك الثلاثي" />
+      </div>
+      <button class="cta" id="btn-start" disabled>ابدأ الاختبار</button>
+      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. درجتك ووقتك بيتسجلوا باسمك عشان المدرّس يراجعهم.</div>
+    </section>
+
+    <!-- question -->
+    <section id="scr-q" class="hidden">
+      <div class="progress" id="progress"></div>
+      <div class="card">
+        <div class="qmeta">
+          <span class="qnum" id="qnum"></span>
+          <span class="qmark" id="qmark"></span>
+        </div>
+        <p class="qtext" id="qtext"></p>
+        <div id="opts"></div>
+        <div class="navrow">
+          <button class="cta" id="btn-next" disabled>السؤال اللي بعده</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- result -->
+    <section id="scr-result" class="hidden">
+      <div class="card">
+        <div class="score-ring" id="ring" style="--pct:0">
+          <div class="big" id="score-big">0</div>
+          <div class="of">من ٥٠</div>
+        </div>
+        <div class="grade" id="grade"></div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="st-right">0</div><div class="k">إجابة صح</div></div>
+          <div class="stat"><div class="v" id="st-wrong">0</div><div class="k">إجابة غلط</div></div>
+          <div class="stat"><div class="v" id="st-time">0:00</div><div class="k">الوقت الكلي</div></div>
+        </div>
+        <div class="review">
+          <h3>مراجعة إجاباتك</h3>
+          <div id="review-list"></div>
+        </div>
+        <div class="savednote" id="savednote">بيسجّل نتيجتك…</div>
+      </div>
+      <div class="foot">SCI EDU — اختبار كورس ICDL with AI<img src="logo.png" alt="" /></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

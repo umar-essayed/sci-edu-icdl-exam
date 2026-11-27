@@ -50,6 +50,8 @@
     font-variant-numeric: tabular-nums;
     display: none;
   }
+  .timerchip.warn { background: var(--rose); border-color: var(--rose); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .75; } }
   .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
 
   .card {
@@ -171,8 +173,8 @@
       <div class="chips">
         <span class="chip">١٧ سؤال</span>
         <span class="chip">الدرجة من ٥٠</span>
+        <span class="chip">١٠ دقائق بس</span>
         <span class="chip">سؤال سؤال</span>
-        <span class="chip">الوقت بيتسجل</span>
       </div>
       <div class="namebox">
         <label for="name">اسمك بالكامل</label>
@@ -184,7 +186,7 @@
         <div class="phoneerr hidden" id="phoneerr">اكتب رقم موبايل مصري صحيح: 11 رقم ويبدأ بـ 01</div>
       </div>
       <button class="cta" id="btn-start" disabled>ابدأ الاختبار</button>
-      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. درجتك ووقتك بيتسجلوا باسمك ورقم موبايلك عشان المدرّس يراجعهم.</div>
+      <div class="rules">كل سؤال في خطوة لوحده ومش هتقدر ترجع لورا، فاختار بهدوء. معاك ١٠ دقائق من أول ما تبدأ: لو الوقت خلص الاختبار بيتسلّم لوحده، ولو قفلت الصفحة وفتحتها تاني هتكمل من مكانك والوقت مش بيرجع من الأول. درجتك ووقتك بيتسجلوا باسمك ورقم موبايلك عشان المدرّس يراجعهم.</div>
     </section>
 
     <!-- question -->

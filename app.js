@@ -3,6 +3,8 @@
 /* اختبار كورس ICDL with AI — SCI EDU */
 const EXAM_SLUG = 'icdl-ai-exam-v2';
 const QUESTIONS = window.EXAM_QUESTIONS;
+const TIME_LIMIT = 10 * 60; // 10 دقائق
+const STORE_KEY = 'icdl-ai-exam-active';
 const MARKS = window.EXAM_MARKS;
 const TOTAL = MARKS.reduce((a, b) => a + b, 0);
 const LETTERS = window.EXAM_LETTERS;
@@ -18,6 +20,7 @@ const state = {
   qShownAt: 0,
   startedAt: 0,
   timerInt: null,
+  finished: false,
 };
 
 function fmt(sec) {
@@ -28,9 +31,39 @@ function toAr(n) {
   return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 }
 
+/* ---------- progress persistence (refresh can't reset the clock) ---------- */
+function saveProgress() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      name: state.name,
+      phone: state.phone,
+      startedAt: state.startedAt,
+      answers: state.answers,
+    }));
+  } catch {}
+}
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return null; }
+}
+function clearProgress() {
+  try { localStorage.removeItem(STORE_KEY); } catch {}
+}
+const savedAttempt = (() => {
+  const s = loadProgress();
+  if (s && s.startedAt && (Date.now() - s.startedAt) / 1000 < TIME_LIMIT && (s.answers || []).length < QUESTIONS.length) return s;
+  clearProgress();
+  return null;
+})();
+
 /* ---------- start screen ---------- */
 const nameInput = $('name');
 const phoneInput = $('phone');
+if (savedAttempt) {
+  nameInput.value = savedAttempt.name || '';
+  phoneInput.value = savedAttempt.phone || '';
+  $('btn-start').textContent = 'استكمل الاختبار — الوقت شغال';
+  $('btn-start').disabled = false;
+}
 
 function normPhone(v) {
   return v.replace(/[\s-]/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -52,20 +85,37 @@ nameInput.addEventListener('keydown', (e) => {
 phoneInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !$('btn-start').disabled) startExam();
 });
-$('btn-start').addEventListener('click', startExam);
+$('btn-start').addEventListener('click', () => startExam(savedAttempt));
 
-function startExam() {
-  state.name = nameInput.value.trim();
-  state.phone = normPhone(phoneInput.value);
-  state.startedAt = Date.now();
+function startExam(resume) {
+  if (resume) {
+    state.name = resume.name;
+    state.phone = resume.phone;
+    state.startedAt = resume.startedAt;
+    state.answers = resume.answers || [];
+  } else {
+    state.name = nameInput.value.trim();
+    state.phone = normPhone(phoneInput.value);
+    state.startedAt = Date.now();
+    state.answers = [];
+    saveProgress();
+  }
   $('scr-start').classList.add('hidden');
   $('scr-q').classList.remove('hidden');
   $('timer').style.display = 'block';
-  state.timerInt = setInterval(() => {
-    $('timer').textContent = fmt(Math.floor((Date.now() - state.startedAt) / 1000));
-  }, 1000);
+  tick();
+  state.timerInt = setInterval(tick, 1000);
   buildProgress();
-  showQ(0);
+  showQ(state.answers.length);
+}
+
+function tick() {
+  if (state.finished) return;
+  const left = Math.max(0, TIME_LIMIT - Math.floor((Date.now() - state.startedAt) / 1000));
+  const t = $('timer');
+  t.textContent = fmt(left);
+  t.classList.toggle('warn', left <= 120);
+  if (left <= 0) finish(true);
 }
 
 function buildProgress() {
@@ -122,18 +172,26 @@ $('btn-next').addEventListener('click', () => {
     right: state.picked === q.correct,
     seconds: Math.round((Date.now() - state.qShownAt) / 1000),
   });
+  saveProgress();
   if (state.q + 1 < QUESTIONS.length) showQ(state.q + 1);
   else finish();
 });
 
 /* ---------- finish + result ---------- */
-function finish() {
+function finish(timedOut) {
+  if (state.finished) return;
+  state.finished = true;
   clearInterval(state.timerInt);
-  const totalSec = Math.round((Date.now() - state.startedAt) / 1000);
+  clearProgress();
+  const totalSec = Math.min(
+    Math.round((Date.now() - state.startedAt) / 1000),
+    TIME_LIMIT
+  );
   let score = 0, right = 0;
   state.answers.forEach((a, i) => {
     if (a.right) { score += MARKS[i]; right++; }
   });
+  const unanswered = QUESTIONS.length - state.answers.length;
 
   $('scr-q').classList.add('hidden');
   $('scr-result').classList.remove('hidden');
@@ -145,6 +203,10 @@ function finish() {
   $('st-right').textContent = toAr(right);
   $('st-wrong').textContent = toAr(QUESTIONS.length - right);
   $('st-time').textContent = fmt(totalSec);
+  if (timedOut) {
+    $('grade').textContent = 'خلص الوقت واتسلّم الاختبار — ' + gradeText(score);
+    if (unanswered > 0) $('st-wrong').textContent = toAr(QUESTIONS.length - right) + ' (' + toAr(unanswered) + ' من غير إجابة)';
+  }
 
   const list = $('review-list');
   list.innerHTML = '';
@@ -170,7 +232,7 @@ function finish() {
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  saveResult(score, totalSec);
+  saveResult(score, totalSec, timedOut);
 }
 
 function gradeText(score) {
@@ -181,7 +243,7 @@ function gradeText(score) {
   return 'محتاج تراجع المحاضرات وتعيد المحاولة';
 }
 
-async function saveResult(score, totalSec) {
+async function saveResult(score, totalSec, timedOut) {
   const note = $('savednote');
   const payload = {
     exam: EXAM_SLUG,
@@ -192,6 +254,8 @@ async function saveResult(score, totalSec) {
     payload: {
       phone: state.phone,
       right_count: state.answers.filter((a) => a.right).length,
+      answered_count: state.answers.length,
+      timed_out: !!timedOut,
       total_seconds: totalSec,
       answers: state.answers,
       user_agent: navigator.userAgent.slice(0, 250),
